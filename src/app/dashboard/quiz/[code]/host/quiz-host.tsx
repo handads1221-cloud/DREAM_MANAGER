@@ -70,19 +70,7 @@ export function QuizHost({ room: initialRoom, quiz, joinUrl, qrDataUrl }: { room
       });
       if (updateError) { setError('진행 상태를 저장하지 못했습니다. 잠시 후 다시 눌러 주세요.'); return; }
       const updated = data as RoomControlResult;
-      let questionStartedAt = updated.question_started_at;
-
-      if (state === 'question') {
-        questionStartedAt = new Date().toISOString();
-        const { error: startedAtError } = await supabase
-          .from('quiz_rooms')
-          .update({ question_started_at: questionStartedAt })
-          .eq('id', room.id)
-          .eq('host_control_token', room.controlToken);
-        if (startedAtError) { setError('문제 제한시간을 시작하지 못했습니다. 다시 눌러 주세요.'); return; }
-      }
-
-      setRoom((current) => ({ ...current, state: updated.state, currentQuestionIndex: updated.current_question_index, questionStartedAt }));
+      setRoom((current) => ({ ...current, state: updated.state, currentQuestionIndex: updated.current_question_index, questionStartedAt: updated.question_started_at }));
       await broadcast(event);
     } finally {
       roomChangePending.current = false;
